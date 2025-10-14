@@ -1,0 +1,54 @@
+services:
+    server:
+        networks:
+            - laravelNet
+        container_name: serverhttp
+        build:
+            context: .
+            dockerfile: dockerfile
+        restart: 'always'
+        ports:
+            - "8080:80"
+            - "8081:433"
+        volumes:
+          - ./contents:/var/www/html/contents
+          - ./config/apache2:/etc/apache2
+          - ./config/php/apache2:/etc/php/8.4/apache2
+        
+    mysql:
+        networks:
+            - laravelNet
+        container_name: db
+        image: mysql:8.0.43-debian
+        restart: always
+        volumes:
+          - ./.docker/mysql:/data
+        environment:
+            - MYSQL_ROOT_USER=root
+            - MYSQL_ROOT_PASSWORD=root
+        depends_on:
+          - phpmyadmin
+
+    phpmyadmin:
+        networks:
+            - laravelNet
+        image: phpmyadmin
+        restart: always
+        ports:
+        - 3030:80
+        environment:
+            - PMA_ARBITRARY=1
+
+    redis:
+        networks:
+            - laravelNet
+        image: redis:8.2.2-alpine3.22
+        container_name: redis_cache
+        ports:
+            - "6379:6379"
+        volumes:
+            - ./.docker/redis:/data   
+
+networks:
+    laravelNet:
+        driver: bridge
