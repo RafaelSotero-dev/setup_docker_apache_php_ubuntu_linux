@@ -2,7 +2,8 @@ FROM ubuntu/apache2
 
 # Install PHP 8.4 and required extensions for Laravel
 ENV DEBIAN_FRONTEND=noninteractive
-
+ENV USER=root
+ENV WORKDIR=/var/www/html/contents
 
 
 RUN apt-get update \
